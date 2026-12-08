@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <!-- Сайт только светлый: иначе браузер с тёмной темой сам перекрашивает обои и стекло. -->
+  <meta name="color-scheme" content="only light">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Фотоохота</title>
+  <link rel="stylesheet" href="/static/style.css?v=51">
+</head>
+<body class="player-page">
+  <main class="player">
+    <h1>Фотоохота</h1>
+    <p class="muted">Отсканируй QR-код на экране зала. Если камера его не читает, введи код комнаты с экрана.</p>
+    <form id="code-form" class="stack">
+      <label for="code">Код комнаты</label>
+      <input id="code" class="code-input" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+      <button class="primary big-btn" type="submit">Войти</button>
+    </form>
+    <p class="error" id="error" role="alert"></p>
+  </main>
+  <script>
+    "use strict";
+    document.getElementById("code-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const code = document.getElementById("code").value.trim().toUpperCase();
+      if (!/^[A-Z0-9]{6}$/.test(code)) {
+        document.getElementById("error").textContent = "Код из 6 букв и цифр";
+        return;
+      }
+      location.href = `/play/${code}`;
+    });
+  </script>
+</body>
+</html>

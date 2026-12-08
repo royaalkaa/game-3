@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <!-- Сайт только светлый: иначе браузер с тёмной темой сам перекрашивает обои и стекло. -->
+  <meta name="color-scheme" content="only light">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Фотоохота: комнаты</title>
+  <link rel="stylesheet" href="/static/style.css?v=51">
+</head>
+<body>
+  <form id="login" class="login" hidden>
+    <input id="host-token" type="password" placeholder="Пароль" aria-label="Пароль ведущего" autocomplete="current-password" required>
+    <button class="primary" type="submit">Войти</button>
+    <p class="error" id="login-error" role="alert"></p>
+  </form>
+
+  <div id="app" class="admin-page" hidden>
+    <header>
+      <h1>Комнаты</h1>
+      <button class="primary" id="btn-new" type="button">Создать комнату</button>
+      <a class="btn" href="/songs">Песни</a>
+    </header>
+
+    <ul class="card room-list" id="list"></ul>
+    <p class="error" id="error" role="alert"></p>
+  </div>
+  <div class="modal" id="create-modal" role="dialog" aria-modal="true" aria-labelledby="create-title" hidden>
+    <form class="card modal-card" id="create">
+      <div class="row">
+        <h2 id="create-title">Новая комната</h2>
+        <button class="close" id="btn-close-create" type="button" aria-label="Закрыть">✕</button>
+      </div>
+      <input id="title" maxlength="60" placeholder="Название" aria-label="Название" required>
+      <div id="plan"></div>
+      <div>
+        <label>Фон</label>
+        <div id="wallpaper"></div>
+      </div>
+      <div>
+        <label for="expires">Открыта до</label>
+        <input id="expires" type="date">
+      </div>
+      <p class="muted" id="no-songs" hidden>Сначала добавь песни с предметами на странице «Песни».</p>
+      <button class="primary big" id="btn-submit" type="submit">Создать</button>
+      <p class="error" id="create-error" role="alert"></p>
+    </form>
+  </div>
+
+  <script src="/static/common.js?v=51"></script>
+  <script src="/static/admin.js?v=51"></script>
+</body>
+</html>

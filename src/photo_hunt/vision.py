@@ -150,4 +150,12 @@ class FakeChecker:
     async def check(self, photo: bytes, item: str) -> CheckResult | None:
         with contextlib.suppress(TimeoutError):
             await asyncio.wait_for(asyncio.Event().wait(), timeout=self._delay_s)
-        return CheckResult(match=True, confidence=0.95, reason=f"Вижу: {item}")
+        # Честная подпись: в этом режиме фото никто не смотрит, засчитывается любое.
+        return CheckResult(match=True, confidence=0.95, reason="Тестовый режим: без проверки")
+
+
+class ManualChecker:
+    """Без модели: каждое фото уходит ведущему, засчитывает или отклоняет он сам на пульте."""
+
+    async def check(self, photo: bytes, item: str) -> CheckResult | None:
+        return None

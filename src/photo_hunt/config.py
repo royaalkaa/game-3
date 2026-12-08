@@ -7,6 +7,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class VisionMode(StrEnum):
     OPENAI = "openai"
+    # Каждое фото проверяет ведущий на пульте. Ключ OpenAI не нужен.
+    MANUAL = "manual"
+    # Засчитывается всё подряд: только для репетиций и нагрузочного теста.
     FAKE = "fake"
 
 
@@ -14,7 +17,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_prefix="PH_", extra="ignore")
 
     openai_api_key: SecretStr | None = Field(default=None, validation_alias="OPENAI_API_KEY")
-    openai_model: str = "gpt-5.4-mini"
+    openai_model: str = "gpt-6-luna"
     openai_reasoning_effort: str = "low"
     vision_mode: VisionMode = VisionMode.OPENAI
     host_token: SecretStr

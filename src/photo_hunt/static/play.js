@@ -1,13 +1,15 @@
 "use strict";
 
-const TOKEN_KEY = "photo_hunt_token";
+const code = roomCodeFromPath();
+// Токен свой у каждой комнаты: телефон может побывать в нескольких играх.
+const TOKEN_KEY = `photo_hunt_token_${code}`;
 const MAX_SIDE = 1024;
 const JPEG_QUALITY = 0.75;
 
 const $ = (id) => document.getElementById(id);
 const els = {
   join: $("join"), joinForm: $("join-form"), name: $("name"),
-  game: $("game"), round: $("round"), title: $("title"), item: $("item"), lyric: $("lyric"),
+  game: $("game"), title: $("title"), item: $("item"), itemPhoto: $("item-photo"), lyric: $("lyric"),
   timer: $("timer"), status: $("status"), shoot: $("shoot"), camera: $("camera"), error: $("error"),
 };
 
@@ -28,7 +30,21 @@ function start(token) {
   els.join.hidden = true;
   els.game.hidden = false;
   els.title.textContent = "Подключаемся…";
-  conn = socket("/ws/player", token, onMessage, showJoin);
+  conn = socket(`/ws/rooms/${code}/player`, token, onMessage, showJoin, showClosed);
+}
+
+function showClosed() {
+  if (conn) { conn.stop(); conn = null; }
+  store.remove("localStorage", TOKEN_KEY);
+  els.join.hidden = true;
+  els.game.hidden = false;
+  els.item.hidden = true;
+  els.itemPhoto.hidden = true;
+  els.lyric.hidden = true;
+  els.shoot.hidden = true;
+  countdown(els.timer, null);
+  els.title.textContent = "Комната закрыта или не найдена";
+  setStatus("Отсканируй QR-код на экране зала ещё раз", "");
 }
 
 function onMessage(msg) {
@@ -43,18 +59,23 @@ function setStatus(text, tone) {
 
 function render(s) {
   const me = s.me;
-  els.round.textContent = s.round_no ? `Раунд ${s.round_no} · в игре ${s.alive_count}` : `Игроков: ${s.alive_count}`;
+  applyLook(s.room);
   const showItem = Boolean(s.item);
   els.item.hidden = !showItem;
   els.item.textContent = s.item || "";
+  // Тот же адрес не переприсваиваем: иначе картинка мигает на каждое обновление.
+  els.itemPhoto.hidden = !(showItem && s.item_image);
+  if (s.item_image && els.itemPhoto.getAttribute("src") !== s.item_image) els.itemPhoto.src = s.item_image;
+  els.itemPhoto.alt = s.item || "";
   els.lyric.hidden = !(showItem && s.lyric);
   els.lyric.textContent = s.lyric || "";
   els.shoot.hidden = true;
   countdown(els.timer, s.phase === "hunt" ? s.seconds_left : null);
 
   if (s.phase === "finished") {
-    els.title.textContent = me.alive ? "Ты победил!" : `Победитель: ${s.winner}`;
-    setStatus(me.alive ? "Поздравляем!" : "Спасибо за игру", me.alive ? "ok" : "");
+    const place = me.final_place;
+    els.title.textContent = place === 1 ? "Ты победил!" : (place ? `Ты на ${place} месте!` : `Победитель: ${s.winner}`);
+    setStatus(place ? "Поздравляем!" : "Спасибо за игру", place ? "ok" : "");
     return;
   }
   if (!me.alive) {
@@ -69,7 +90,7 @@ function render(s) {
     els.title.textContent = "Слушай песню";
     setStatus("Когда музыка остановится, здесь появится предмет", "");
   } else if (s.phase === "hunt") {
-    els.title.textContent = "Найди и сфоткайся:";
+    els.title.textContent = "Найди и сделай селфи с предметом";
     renderHunt(s);
   } else if (s.phase === "results") {
     els.title.textContent = "Ты прошёл дальше!";
@@ -80,17 +101,18 @@ function render(s) {
 function renderHunt(s) {
   const v = s.me.verdict;
   const timeUp = s.seconds_left !== null && s.seconds_left <= 0;
-  if (v === "accepted") {
-    setStatus(`Засчитано! Ты ${s.me.place}-й. Проходят первые ${s.advance}.`, "ok");
-  } else if (v === "checking" || uploading) {
-    setStatus("Проверяем фото…", "warn");
-  } else if (v === "review") {
-    setStatus("Фото смотрит ведущий", "warn");
+  // Место и число проходящих игроку не показываем: только «отправлено» или отказ с пересъёмкой.
+  if (uploading) {
+    setStatus("Отправляем фото…", "");
+  } else if (v === "accepted" || v === "checking" || v === "review") {
+    setStatus("Фото отправлено", "ok");
   } else {
-    if (v === "rejected") setStatus(`Не засчитано: ${s.me.reason}. Попробуй ещё!`, "bad");
+    // Точку в конце причины от ИИ убираем, иначе выходит «предмет.. Попробуй ещё!».
+    if (v === "rejected") setStatus(`Не засчитано: ${s.me.reason.replace(/[.\s]+$/, "")}. Попробуй ещё!`, "bad");
     else setStatus("", "");
     els.shoot.hidden = timeUp;
-    if (timeUp) setStatus("Время вышло", "bad");
+    // «Время вышло» уже пишет таймер: строку статуса не дублируем.
+    if (timeUp) setStatus("", "");
   }
 }
 
@@ -119,11 +141,12 @@ els.camera.addEventListener("change", async () => {
     const blob = await compress(file);
     const form = new FormData();
     form.append("photo", blob, "photo.jpg");
-    await api("/api/photo", {
+    await api(`/api/rooms/${code}/photo`, {
       method: "POST", form,
       headers: { "X-Player-Token": store.get("localStorage", TOKEN_KEY) || "" },
     });
   } catch (err) {
+    if (err.status === 404) { showClosed(); return; }
     showError(err.message);
     if (err.status === 401) showJoin();
   } finally {
@@ -136,13 +159,25 @@ els.joinForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   showError("");
   try {
-    const { token } = await api("/api/join", { method: "POST", body: { name: els.name.value } });
+    const { token } = await api(`/api/rooms/${code}/join`, { method: "POST", body: { name: els.name.value } });
     store.set("localStorage", TOKEN_KEY, token);
     start(token);
   } catch (err) {
-    showError(err.message);
+    if (err.status === 404) showClosed(); else showError(err.message);
   }
 });
 
-const saved = store.get("localStorage", TOKEN_KEY);
-if (saved) start(saved); else showJoin();
+async function boot() {
+  if (!code) { showClosed(); return; }
+  const saved = store.get("localStorage", TOKEN_KEY);
+  if (saved) { start(saved); return; }
+  try {
+    const room = await api(`/api/rooms/${code}`);
+    applyLook(room);
+    showJoin();
+  } catch (err) {
+    if (err.status === 404) showClosed(); else { showJoin(); showError(err.message); }
+  }
+}
+
+boot();

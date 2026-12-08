@@ -67,6 +67,13 @@ class Game:
     round: Round | None = None
     round_no: int = 0
     last_survivors: list[str] = field(default_factory=list)
+    # Выбывшие по раундам, свежий раунд первым; внутри раунда лучший первым. Из них 2 и 3 место.
+    eliminated: list[list[str]] = field(default_factory=list)
+    # Фото тех, кто может попасть на пьедестал: остальные фото выбывших не храним.
+    podium_photos: dict[str, Submission] = field(default_factory=dict)
+    # Последнее фото каждого оставшегося игрока из прошлых раундов: на пьедестал, если в финале
+    # он фото не прислал. Хранится только у живых, у выбывших удаляется.
+    last_photos: dict[str, Submission] = field(default_factory=dict)
 
     # --- игроки ---
 
@@ -104,6 +111,10 @@ class Game:
             raise GameError("Нужно хотя бы два игрока")
         if not 1 <= advance < alive:
             raise GameError(f"Дальше проходят от 1 до {alive - 1} игроков")
+        if self.round is not None:
+            for pid, sub in self.round.submissions.items():
+                if self.players[pid].alive:
+                    self.last_photos[pid] = sub
         self.round_no += 1
         self.round = Round(
             no=self.round_no, item=item, lyric=lyric.strip()[:LYRIC_MAX_LEN], advance=advance
@@ -142,9 +153,8 @@ class Game:
         return sub
 
     def find_submission(self, submission_id: str) -> Submission | None:
-        if self.round is None:
-            return None
-        for sub in self.round.submissions.values():
+        subs = list(self.round.submissions.values()) if self.round else []
+        for sub in subs + list(self.podium_photos.values()) + list(self.last_photos.values()):
             if sub.id == submission_id:
                 return sub
         return None
@@ -214,6 +224,15 @@ class Game:
             self.phase = Phase.RESULTS
             return []
         survivor_ids = {s.player_id for s in winners}
+        losers = self._rank_losers(rnd, survivor_ids)
+        self.eliminated.insert(0, losers)
+        # Ниже третьего места выбывшие этого раунда уже не поднимутся: хватает двух фото.
+        for pid in losers[:2]:
+            photo = rnd.submissions.get(pid) or self.last_photos.get(pid)
+            if photo is not None:
+                self.podium_photos[pid] = photo
+        for pid in losers:
+            self.last_photos.pop(pid, None)
         for player in self.alive_players():
             if player.id not in survivor_ids:
                 player.alive = False
@@ -223,9 +242,38 @@ class Game:
         self.phase = Phase.FINISHED if len(winners) == 1 else Phase.RESULTS
         return [self.players[pid] for pid in self.last_survivors]
 
+    def _rank_losers(self, rnd: Round, survivor_ids: set[str]) -> list[str]:
+        """Выбывшие раунда от лучшего: засчитанные по времени, потом прочие фото, потом без фото."""
+        losers = [p for p in self.alive_players() if p.id not in survivor_ids]
+
+        def key(player: Player) -> tuple[int, float]:
+            sub = rnd.submissions.get(player.id)
+            if sub is None:
+                return (2, 0.0)
+            return (0 if sub.verdict == Verdict.ACCEPTED else 1, sub.received_at)
+
+        # sorted устойчива: без фото остаются в порядке входа в игру.
+        return [p.id for p in sorted(losers, key=key)]
+
+    def podium(self) -> list[tuple[int, Player, Submission | None]]:
+        """Первые три места после финала: победитель и лучшие из выбывших последними."""
+        if self.phase != Phase.FINISHED or not self.last_survivors:
+            return []
+        winner = self.last_survivors[0]
+        order = [winner] + [pid for rnd in self.eliminated for pid in rnd]
+        result = []
+        for place, pid in enumerate(order[:3], start=1):
+            sub = self.round.submissions.get(pid) if self.round and pid == winner else None
+            sub = sub or self.podium_photos.get(pid) or self.last_photos.get(pid)
+            result.append((place, self.players[pid], sub))
+        return result
+
     def reset(self) -> None:
         self.phase = Phase.LOBBY
         self.players.clear()
         self.round = None
         self.round_no = 0
         self.last_survivors = []
+        self.eliminated = []
+        self.podium_photos = {}
+        self.last_photos = {}

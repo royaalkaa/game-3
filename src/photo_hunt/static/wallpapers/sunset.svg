@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Закатный фон: абрикос сверху слева, роза и лаванда снизу справа -->
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe4cc"/>
+      <stop offset="0.45" stop-color="#fbc6c0"/>
+      <stop offset="1" stop-color="#cdb6f2"/>
+    </linearGradient>
+    <radialGradient id="light" cx="40%" cy="38%" r="55%">
+      <stop offset="0" stop-color="#fff6ec" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#fff6ec" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="peach" cx="30%" cy="26%" r="90%">
+      <stop offset="0" stop-color="#fff7f0"/>
+      <stop offset="0.4" stop-color="#ffdcc2"/>
+      <stop offset="0.8" stop-color="#f6ae86"/>
+      <stop offset="1" stop-color="#e8916a"/>
+    </radialGradient>
+    <radialGradient id="rose" cx="30%" cy="26%" r="90%">
+      <stop offset="0" stop-color="#fff5f8"/>
+      <stop offset="0.4" stop-color="#ffd3e0"/>
+      <stop offset="0.8" stop-color="#ee9dbb"/>
+      <stop offset="1" stop-color="#d97ea3"/>
+    </radialGradient>
+    <radialGradient id="lavender" cx="30%" cy="26%" r="90%">
+      <stop offset="0" stop-color="#faf7ff"/>
+      <stop offset="0.4" stop-color="#e2d6ff"/>
+      <stop offset="0.8" stop-color="#b9a0f0"/>
+      <stop offset="1" stop-color="#9d83e0"/>
+    </radialGradient>
+    <radialGradient id="apricot" cx="30%" cy="26%" r="90%">
+      <stop offset="0" stop-color="#fffbf3"/>
+      <stop offset="0.45" stop-color="#ffe6c4"/>
+      <stop offset="0.85" stop-color="#f8bb82"/>
+      <stop offset="1" stop-color="#ef9f62"/>
+    </radialGradient>
+
+    <linearGradient id="rimSunsetLeft" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff5e1a"/>
+      <stop offset="0.22" stop-color="#ff4f8b"/>
+      <stop offset="0.48" stop-color="#ff9ec4" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rimSunsetRight" x1="1" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#ff6a1f"/>
+      <stop offset="0.22" stop-color="#ff5a9a"/>
+      <stop offset="0.48" stop-color="#ffa6c8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rimViolet" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff7a3d"/>
+      <stop offset="0.25" stop-color="#c25cff"/>
+      <stop offset="0.5" stop-color="#d9a6ff" stop-opacity="0"/>
+    </linearGradient>
+
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+    <filter id="shade" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="45"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#bg)"/>
+  <rect width="1600" height="1000" fill="url(#light)"/>
+
+  <!-- Розовая сфера сверху справа -->
+  <circle cx="1300" cy="-80" r="640" fill="#7a3e5a" opacity="0.28" filter="url(#shade)"/>
+  <circle cx="1240" cy="-140" r="640" fill="url(#rose)"/>
+  <circle cx="1240" cy="-140" r="640" fill="none" stroke="url(#rimSunsetRight)" stroke-width="30" opacity="0.7" filter="url(#glow)"/>
+  <circle cx="1240" cy="-140" r="640" fill="none" stroke="url(#rimSunsetRight)" stroke-width="3.5"/>
+
+  <!-- Персиковая сфера слева -->
+  <circle cx="360" cy="720" r="560" fill="#7a3e5a" opacity="0.28" filter="url(#shade)"/>
+  <circle cx="300" cy="660" r="560" fill="url(#peach)"/>
+  <circle cx="300" cy="660" r="560" fill="none" stroke="url(#rimSunsetLeft)" stroke-width="30" opacity="0.7" filter="url(#glow)"/>
+  <circle cx="300" cy="660" r="560" fill="none" stroke="url(#rimSunsetLeft)" stroke-width="3.5"/>
+
+  <!-- Абрикосовая сфера по центру -->
+  <circle cx="880" cy="540" r="230" fill="#7a3e5a" opacity="0.28" filter="url(#shade)"/>
+  <circle cx="840" cy="500" r="230" fill="url(#apricot)"/>
+  <circle cx="840" cy="500" r="230" fill="none" stroke="url(#rimSunsetLeft)" stroke-width="20" opacity="0.65" filter="url(#glow)"/>
+  <circle cx="840" cy="500" r="230" fill="none" stroke="url(#rimSunsetLeft)" stroke-width="3"/>
+
+  <!-- Лавандовая сфера снизу справа -->
+  <circle cx="1420" cy="1020" r="500" fill="#4b3a7a" opacity="0.28" filter="url(#shade)"/>
+  <circle cx="1360" cy="960" r="500" fill="url(#lavender)"/>
+  <circle cx="1360" cy="960" r="500" fill="none" stroke="url(#rimViolet)" stroke-width="30" opacity="0.7" filter="url(#glow)"/>
+  <circle cx="1360" cy="960" r="500" fill="none" stroke="url(#rimViolet)" stroke-width="3.5"/>
+</svg>

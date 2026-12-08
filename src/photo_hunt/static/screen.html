@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <!-- Сайт только светлый: иначе браузер с тёмной темой сам перекрашивает обои и стекло. -->
+  <meta name="color-scheme" content="only light">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Фотоохота: экран</title>
+  <link rel="stylesheet" href="/static/style.css?v=51">
+</head>
+<body>
+  <form id="login" class="login" hidden>
+    <input id="host-token" type="password" placeholder="Пароль" aria-label="Пароль ведущего" autocomplete="current-password" required>
+    <button class="primary" type="submit">Войти</button>
+    <p class="error" id="login-error" role="alert"></p>
+  </form>
+
+  <div id="app" class="screen" hidden>
+    <header class="screen-top">
+      <span class="title glass" id="room-title"></span>
+      <span class="round glass" id="round" hidden></span>
+    </header>
+    <main class="stage" id="stage" aria-live="polite"></main>
+    <audio id="audio" preload="auto"></audio>
+  </div>
+
+  <div id="big-qr" class="big-qr" role="dialog" aria-modal="true" aria-label="QR-код крупно" hidden>
+    <button class="close" id="big-qr-close" type="button" aria-label="Закрыть QR-код">✕</button>
+    <img id="big-qr-img" alt="QR-код для входа в игру">
+    <div class="link" id="big-qr-link"></div>
+  </div>
+
+  <script src="/static/common.js?v=51"></script>
+  <script src="/static/screen.js?v=51"></script>
+</body>
+</html>

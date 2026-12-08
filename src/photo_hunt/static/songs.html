@@ -2,24 +2,24 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <!-- Сайт только светлый: иначе браузер с тёмной темой сам перекрашивает обои и стекло. -->
+  <meta name="color-scheme" content="only light">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Фотоохота: песни</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v=51">
 </head>
 <body>
   <form id="login" class="login" hidden>
-    <h1>Песни</h1>
-    <label for="host-token">Пароль ведущего</label>
-    <input id="host-token" type="password" autocomplete="current-password" required>
+    <input id="host-token" type="password" placeholder="Пароль" aria-label="Пароль ведущего" autocomplete="current-password" required>
     <button class="primary" type="submit">Войти</button>
     <p class="error" id="login-error" role="alert"></p>
   </form>
 
   <div id="app" class="songs-page" hidden>
     <section class="card">
-      <div class="row head">
+      <div class="head">
         <strong>Песни</strong>
-        <a class="btn" href="/host">К игре</a>
+        <a class="btn" href="/admin">К комнатам</a>
       </div>
       <div class="song-list" id="list"></div>
       <button id="btn-new" type="button">Добавить песню</button>
@@ -35,8 +35,13 @@
       <input id="lyric" maxlength="200">
       <label for="stop-at">Остановить на секунде</label>
       <input id="stop-at" type="number" min="0" max="3600" step="0.1" placeholder="пусто: ведущий жмёт «Стоп» сам">
+      <label for="hunt-seconds">Секунд на фото после остановки (90 = 1:30)</label>
+      <input id="hunt-seconds" type="number" min="5" max="600" value="90">
       <label for="music">Файл песни (mp3, m4a, ogg, flac, wav)</label>
       <input id="music" type="file" accept="audio/*">
+      <label for="image">Фото предмета: его увидят зал и игроки, когда песня остановится</label>
+      <input id="image" type="file" accept="image/jpeg,image/png,image/webp">
+      <img class="image-preview" id="image-preview" alt="Фото предмета" hidden>
 
       <div id="player" class="card inner" hidden>
         <audio id="audio" controls></audio>
@@ -55,7 +60,7 @@
       <p class="error" id="error" role="alert"></p>
     </form>
   </div>
-  <script src="/static/common.js"></script>
-  <script src="/static/songs.js"></script>
+  <script src="/static/common.js?v=51"></script>
+  <script src="/static/songs.js?v=51"></script>
 </body>
 </html>

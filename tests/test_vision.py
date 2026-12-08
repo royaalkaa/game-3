@@ -7,6 +7,7 @@ from photo_hunt.game import Verdict
 from photo_hunt.vision import (
     CheckResult,
     FakeChecker,
+    ManualChecker,
     OpenAIChecker,
     decide,
     detect_image_type,
@@ -91,6 +92,11 @@ async def test_openai_checker_bad_json_means_unavailable():
     assert await make_checker(FakeCompletions("{oops")).check(JPEG, "x") is None
 
 
-async def test_fake_checker_accepts():
+async def test_fake_checker_accepts_and_says_so():
     result = await FakeChecker(0).check(JPEG, "кружка")
-    assert result is not None and result.match and "кружка" in result.reason
+    assert result is not None and result.match and "Тестовый режим" in result.reason
+
+
+async def test_manual_checker_sends_every_photo_to_host():
+    result = await ManualChecker().check(JPEG, "кружка")
+    assert decide(result, 0.8).verdict == Verdict.REVIEW

@@ -1,16 +1,82 @@
 [
   {
-    "title": "Пример: песня про кружку",
-    "item": "кружка",
-    "lyric": "…и в руках твоих кружка чая…",
-    "file": null,
-    "stop_at": null
+    "title": "Алла Пугачёва — Миллион алых роз",
+    "item": "цветок",
+    "lyric": "",
+    "stop_at": 50.0,
+    "hunt_seconds": 90,
+    "id": "75e48d87",
+    "file": "75e48d87-c878f090.mp3",
+    "image": "75e48d87-img-8e86166d.png"
   },
   {
-    "title": "Пример: что-то красное",
+    "title": "Веселые Ребята — Розовые розы",
+    "item": "что-то розовое",
+    "lyric": "",
+    "stop_at": 45.0,
+    "hunt_seconds": 90,
+    "id": "300e9e4b",
+    "file": "300e9e4b-7c43d8fd.mp3",
+    "image": "300e9e4b-img-a9b90590.png"
+  },
+  {
+    "title": "A-Ha — Take On Me",
+    "item": "ручка или карандаш",
+    "lyric": "",
+    "stop_at": 40.0,
+    "hunt_seconds": 90,
+    "id": "fecd19b5",
+    "file": "fecd19b5-2f416fe3.mp3",
+    "image": "fecd19b5-img-10893ae2.png"
+  },
+  {
+    "title": "Boney M. — Daddy Cool",
+    "item": "очки",
+    "lyric": "",
+    "stop_at": 35.0,
+    "hunt_seconds": 90,
+    "id": "0386c52d",
+    "file": "0386c52d-040ddeed.mp3",
+    "image": "0386c52d-img-4a65404b.png"
+  },
+  {
+    "title": "Акула — Кислотный диджей",
+    "item": "наушники",
+    "lyric": "",
+    "stop_at": 45.0,
+    "hunt_seconds": 90,
+    "id": "1d8f7a31",
+    "file": "1d8f7a31-d77b14ca.mp3",
+    "image": "1d8f7a31-img-473709ac.png"
+  },
+  {
+    "title": "Алиса — Трасса Е-95",
+    "item": "ключи",
+    "lyric": "",
+    "stop_at": 50.0,
+    "hunt_seconds": 90,
+    "id": "266c6827",
+    "file": "266c6827-0eb46c9f.mp3",
+    "image": "266c6827-img-a82c1c35.png"
+  },
+  {
+    "title": "Haddaway — What Is Love",
     "item": "что-то красное",
-    "lyric": "…красное платье на тебе…",
-    "file": null,
-    "stop_at": null
+    "lyric": "",
+    "stop_at": 40.0,
+    "hunt_seconds": 90,
+    "id": "2542e55b",
+    "file": "2542e55b-57c9c5b5.mp3",
+    "image": "2542e55b-img-d6e0a08f.png"
+  },
+  {
+    "title": "Браво — Любите, девушки",
+    "item": "кружка или стакан",
+    "lyric": "",
+    "stop_at": 40.0,
+    "hunt_seconds": 90,
+    "id": "fe2758db",
+    "file": "fe2758db-5585e203.mp3",
+    "image": "fe2758db-img-a37039e0.png"
   }
 ]

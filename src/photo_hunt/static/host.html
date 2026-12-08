@@ -2,62 +2,68 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <!-- Сайт только светлый: иначе браузер с тёмной темой сам перекрашивает обои и стекло. -->
+  <meta name="color-scheme" content="only light">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Фотоохота: ведущий</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <title>Фотоохота: пульт</title>
+  <link rel="stylesheet" href="/static/style.css?v=51">
 </head>
 <body>
   <form id="login" class="login" hidden>
-    <h1>Ведущий</h1>
-    <label for="host-token">Пароль ведущего</label>
-    <input id="host-token" type="password" autocomplete="current-password" required>
+    <input id="host-token" type="password" placeholder="Пароль" aria-label="Пароль ведущего" autocomplete="current-password" required>
     <button class="primary" type="submit">Войти</button>
     <p class="error" id="login-error" role="alert"></p>
   </form>
 
-  <div id="app" class="host" hidden>
-    <section class="stage" id="stage" aria-live="polite"></section>
-
-    <aside class="panel">
-      <div class="card">
-        <strong id="summary">Загрузка…</strong>
-        <span class="muted" id="counts"></span>
-      </div>
-
-      <div class="card" id="setup">
-        <label for="song">Песня</label>
-        <select id="song"></select>
-        <label for="item">Предмет</label>
-        <input id="item" maxlength="60">
-        <label for="lyric">Строчка из песни</label>
-        <input id="lyric" maxlength="200">
-        <div class="row">
-          <div><label for="advance">Проходят дальше</label><input id="advance" type="number" min="1"></div>
-          <div><label for="duration">Секунд на фото</label><input id="duration" type="number" min="5" max="600" value="45"></div>
+  <div id="app" class="host-page" hidden>
+    <div class="col">
+      <section class="card">
+        <div class="room-head">
+          <a class="back" href="/admin" aria-label="Все комнаты" title="Все комнаты">←</a>
+          <h2 id="room-title"></h2>
+          <label class="switch" title="Включено: фото проверяет ИИ. Выключено: каждое фото решаешь ты">
+            <input type="checkbox" id="ai-toggle" role="switch">
+            <span class="track" aria-hidden="true"></span>
+            <span id="ai-label">Проверяет ИИ</span>
+          </label>
         </div>
-        <button class="primary" id="btn-music" type="button">Запустить музыку</button>
-      </div>
+        <span class="muted" id="ai-note" hidden>ИИ не подключён на сервере: фото решаешь ты.</span>
+      </section>
 
-      <div class="card" id="controls">
-        <button class="primary" id="btn-hunt" type="button">Стоп: показать предмет</button>
-        <button id="btn-finish" type="button">Завершить раунд</button>
-        <button id="btn-review" type="button">Засчитать все спорные</button>
-        <audio id="audio" controls hidden></audio>
-      </div>
+      <section class="card" id="action" aria-live="polite"></section>
 
-      <div class="card">
-        <strong>Фото раунда</strong>
+      <section class="card photos">
+        <h2 id="subs-title">Фото на проверку</h2>
         <div class="subs" id="subs"></div>
-      </div>
-
-      <div class="card">
-        <a class="btn" href="/songs">Песни</a>
-        <button class="bad" id="btn-reset" type="button">Начать новую игру</button>
-      </div>
+      </section>
       <p class="error" id="error" role="alert"></p>
-    </aside>
+    </div>
+
+    <div class="col">
+      <section class="card">
+        <div class="row">
+          <h2>Раунды</h2>
+          <button id="btn-edit-plan" type="button" hidden>Изменить</button>
+        </div>
+        <div class="plan-list" id="plan-list"></div>
+        <form id="plan-form" hidden>
+          <div id="plan-editor"></div>
+          <div class="row">
+            <button class="primary" type="submit">Сохранить план</button>
+            <button id="btn-cancel-plan" type="button">Отмена</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <a class="btn primary" id="link-screen" target="_blank" rel="noopener">Открыть экран для зала</a>
+        <button id="btn-copy" type="button">Ссылка игрокам</button>
+        <button class="bad" id="btn-reset" type="button">Начать игру заново</button>
+      </section>
+    </div>
   </div>
-  <script src="/static/common.js"></script>
-  <script src="/static/host.js"></script>
+
+  <script src="/static/common.js?v=51"></script>
+  <script src="/static/host.js?v=51"></script>
 </body>
 </html>

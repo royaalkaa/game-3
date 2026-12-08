@@ -17,15 +17,23 @@ class SongIn(BaseModel):
     item: str = Field(min_length=1, max_length=60)
     lyric: str = Field(default="", max_length=200)
     stop_at: float | None = Field(default=None, ge=0, le=3600)
+    # Сколько секунд даётся на фото после остановки этой песни.
+    hunt_seconds: float = Field(default=90, ge=5, le=600)
 
 
 class Song(SongIn):
     id: str = Field(default_factory=lambda: secrets.token_hex(4), min_length=1, max_length=16)
     file: str | None = Field(default=None, max_length=200)
+    # Фото предмета: его показывают залу и игрокам, когда песня остановилась.
+    image: str | None = Field(default=None, max_length=200)
 
     def public(self) -> dict[str, Any]:
-        # Имя файла ведущему не нужно: музыка отдаётся по id песни.
-        return {**self.model_dump(exclude={"file"}), "has_music": self.file is not None}
+        # Имена файлов ведущему не нужны: музыка и фото отдаются по id песни.
+        return {
+            **self.model_dump(exclude={"file", "image"}),
+            "has_music": self.file is not None,
+            "has_image": self.image is not None,
+        }
 
 
 class SongNotFoundError(LookupError):
@@ -34,6 +42,23 @@ class SongNotFoundError(LookupError):
 
 class BadMusicError(ValueError):
     pass
+
+
+class BadImageError(ValueError):
+    pass
+
+
+_IMAGE_EXT = {"image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp"}
+
+
+def detect_image_ext(data: bytes) -> str | None:
+    if data.startswith(bytes.fromhex("ffd8ff")):
+        return _IMAGE_EXT["image/jpeg"]
+    if data.startswith(bytes.fromhex("89504e470d0a1a0a")):
+        return _IMAGE_EXT["image/png"]
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return _IMAGE_EXT["image/webp"]
+    return None
 
 
 def detect_audio_ext(data: bytes) -> str | None:
@@ -110,15 +135,35 @@ class SongLibrary:
         self._drop_file(old)
         return updated
 
+    def set_image(self, song_id: str, data: bytes) -> Song:
+        song = self.get(song_id)
+        ext = detect_image_ext(data)
+        if ext is None:
+            raise BadImageError("Нужна картинка JPEG, PNG или WEBP")
+        self._music_dir.mkdir(parents=True, exist_ok=True)
+        name = f"{song.id}-img-{secrets.token_hex(4)}{ext}"
+        (self._music_dir / name).write_bytes(data)
+        old = song.image
+        updated = song.model_copy(update={"image": name})
+        self.songs[self.songs.index(song)] = updated
+        self._save()
+        self._drop_file(old)
+        return updated
+
     def delete(self, song_id: str) -> None:
         song = self.get(song_id)
         self.songs.remove(song)
         self._save()
         self._drop_file(song.file)
+        self._drop_file(song.image)
 
     def music_path(self, song_id: str) -> Path | None:
         song = self.get(song_id)
         return self._safe_path(song.file) if song.file else None
+
+    def image_path(self, song_id: str) -> Path | None:
+        song = self.get(song_id)
+        return self._safe_path(song.image) if song.image else None
 
     def _safe_path(self, name: str) -> Path | None:
         base = self._music_dir.resolve()
@@ -129,7 +174,7 @@ class SongLibrary:
 
     def _drop_file(self, name: str | None) -> None:
         # Файл удаляем, только если он больше ни у одной песни не указан.
-        if name is None or any(s.file == name for s in self.songs):
+        if name is None or any(name in (s.file, s.image) for s in self.songs):
             return
         path = self._safe_path(name)
         if path is not None:

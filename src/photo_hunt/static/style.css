@@ -1,169 +1,614 @@
+/* Стиль как в игре «Давай познакомимся»: светлые обои и матовое стекло iOS поверх них. */
 :root {
-  --bg: #0f1115;
-  --surface: #1a1d24;
-  --surface-2: #242833;
-  --border: #343a48;
-  --text: #f2f3f5;
-  --muted: #9aa1b1;
-  --primary: #f5c518;
-  --primary-text: #111111;
-  --ok: #3ecf8e;
-  --bad: #f06a6a;
-  --warn: #f0a94a;
-  --radius: 12px;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Без этого Chrome и Samsung Internet в тёмной теме сами затемняют светлый сайт. */
+  color-scheme: only light;
+  --ink: #1c1c1e;
+  --muted: rgba(60, 60, 67, 0.72);
+  --accent: #ea580c;
+  --ok: #248a3d;
+  --ok-soft: rgba(52, 199, 89, 0.2);
+  --bad: #d70015;
+  --bad-soft: rgba(255, 59, 48, 0.16);
+  --warn: #c93400;
+  --warn-soft: rgba(255, 149, 0, 0.2);
+  /* Края и тени тёмные, а не белые: стекло видно и на белом фоне компании, не только на обоях. */
+  --line: rgba(60, 60, 67, 0.14);
+  --glass: rgba(255, 255, 255, 0.55);
+  --glass-strong: rgba(255, 255, 255, 0.78);
+  --glass-blur: blur(24px) saturate(180%);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(0, 0, 0, 0.06), 0 8px 30px rgba(31, 38, 135, 0.14);
+  /* Заливка полей как в iOS: серая, поэтому поле видно и на белом. */
+  --fill: rgba(118, 118, 128, 0.12);
+  --fill-line: rgba(60, 60, 67, 0.2);
+  --radius: 22px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  /* Обои меняет скрипт комнаты: готовые или своё фото ведущего. */
+  --wallpaper: url("/static/wallpapers/music.svg");
+  --wallpaper-color: #f8ebe0;
 }
 
 * { box-sizing: border-box; }
 
+html {
+  min-height: 100%;
+  background: var(--wallpaper-color) var(--wallpaper) center / cover no-repeat fixed;
+}
+
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--ink);
   font-family: var(--font);
   line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
 [hidden] { display: none !important; }
 
+h1, h2 { letter-spacing: -0.02em; }
+
+/* ---------- стекло ---------- */
+
+.glass, .card, .stage, .player, .login {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--line);
+  box-shadow: var(--glass-shadow);
+  border-radius: var(--radius);
+}
+
+/* Кнопки как Liquid Glass в iOS 26: прозрачное стекло с размытым фоном под ним,
+   ярким бликом сверху и светлой каймой. Тонкий тёмный контур и тень держат форму
+   кнопки и на белом фоне компании, где одно стекло растворилось бы. */
 button, .btn {
   font: inherit;
   font-weight: 600;
-  padding: 12px 18px;
-  border-radius: var(--radius);
-  border: 2px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text);
+  font-size: 16px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  /* Прозрачная середина с лёгким тоном: сквозь кнопку видно фон, и она не белеет на светлом.
+     Форму дают яркая кайма и блик у верхнего края. */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 38%, rgba(60, 60, 90, 0.06) 100%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(180%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.3),
+    0 0 0 0.5px rgba(0, 0, 0, 0.14),
+    0 6px 18px rgba(31, 38, 135, 0.12);
+  color: var(--ink);
   cursor: pointer;
-  transition: border-color 150ms;
+  text-decoration: none;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease;
 }
-button:hover { border-color: var(--muted); }
+button:hover, .btn:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.1) 38%, rgba(60, 60, 90, 0.1) 100%);
+}
+button:active, .btn:active {
+  transform: scale(0.97);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(31, 38, 135, 0.12);
+}
 button:disabled { opacity: 0.5; cursor: not-allowed; }
-button.primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
-button.ok { border-color: var(--ok); }
-button.bad { border-color: var(--bad); }
+/* Внутри стеклянной карточки своё размытие кнопке вредно: Chrome даёт ей размывать только
+   белую подложку карточки, без обоев, и кнопка белеет. Без него сквозь кнопку видно карточку. */
+:is(.card, .stage, .player, .login, .glass) :is(button, .btn) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Главная кнопка: то же стекло, гуще и с жирной надписью, чтобы выделялась среди соседних. */
+button.primary, .btn.primary {
+  font-weight: 700;
+  /* Главная: то же стекло, тон чуть гуще, чтобы выделялась среди соседних. */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.05) 38%, rgba(40, 40, 70, 0.12) 100%);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 1),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.4),
+    0 0 0 0.5px rgba(0, 0, 0, 0.18),
+    0 8px 22px rgba(31, 38, 135, 0.16);
+}
+button.primary:hover, .btn.primary:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.12) 38%, rgba(40, 40, 70, 0.16) 100%);
+}
+button.ok { color: var(--ok); }
+button.bad { color: var(--bad); }
+button.big, .btn.big { padding: 18px 24px; font-size: 19px; }
 
+/* Поля как в iOS: серая заливка без рамки, скругление; при вводе становятся светлее. */
 input, select {
   font: inherit;
-  padding: 10px 12px;
-  border-radius: var(--radius);
-  border: 2px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: var(--fill);
+  color: var(--ink);
   width: 100%;
+  transition: background 140ms ease, box-shadow 140ms ease;
 }
+input::placeholder { color: rgba(60, 60, 67, 0.5); }
+input:focus, select:focus { outline: none; background: rgba(255, 255, 255, 0.92); box-shadow: 0 0 0 3px rgba(60, 60, 67, 0.18); }
 
-label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
 
 .muted { color: var(--muted); }
-.error { color: var(--bad); min-height: 1.4em; }
+.error { color: var(--bad); min-height: 1.4em; margin: 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row > * { flex: 1 1 auto; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.small-link { font-size: 14px; word-break: break-all; color: var(--muted); }
+
+
+.card { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.card h2 { margin: 0; font-size: 20px; }
+
+/* ---------- вход ---------- */
+
+.login {
+  width: calc(100% - 32px);
+  max-width: 380px;
+  margin: 28vh auto 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
 
 /* ---------- игрок ---------- */
 
+/* Страница игрока помещается в экран телефона целиком и не листается без нужды:
+   отступ сверху и снизу внутри высоты экрана, а не сверх неё. */
+body.player-page { padding: 16px 0; overscroll-behavior: none; }
 .player {
   max-width: 480px;
-  margin: 0 auto;
-  padding: 24px 16px 40px;
-  min-height: 100dvh;
+  /* На телефоне по 16 px от краёв, на широком экране по центру. */
+  margin: 0 max(16px, calc((100% - 480px) / 2));
+  padding: 24px 20px 28px;
+  border-radius: 28px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   text-align: center;
 }
-.player h1 { font-size: 28px; margin: 8px 0 0; }
-.player .item {
-  font-size: 44px;
-  font-weight: 800;
-  color: var(--primary);
-  word-break: break-word;
-  margin: 8px 0;
-}
-.player .timer { font-size: 32px; font-variant-numeric: tabular-nums; }
-.player .big-btn { width: 100%; padding: 22px; font-size: 22px; }
-.status { font-size: 20px; }
+.player h1 { font-size: 28px; margin: 4px 0 0; }
+.player .item { font-size: 40px; font-weight: 800; color: var(--accent); word-break: break-word; margin: 0; }
+.player .item-photo { width: 100%; max-height: 42vh; object-fit: contain; border-radius: 18px; background: rgba(255, 255, 255, 0.6); }
+.player .timer { font-size: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.player .big-btn { width: 100%; padding: 20px; font-size: 21px; }
+.code-input { text-align: center; font-size: 28px; letter-spacing: 0.2em; text-transform: uppercase; }
+.status { font-size: 19px; margin: 0; }
+.big-label { font-size: 19px; color: var(--ink); margin-bottom: 8px; }
 .status.ok { color: var(--ok); }
 .status.bad { color: var(--bad); }
 .status.warn { color: var(--warn); }
 
-/* ---------- ведущий ---------- */
+/* ---------- список комнат ---------- */
 
-.host {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
-  gap: 16px;
-  padding: 16px;
-  min-height: 100vh;
+.admin-page { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.admin-page > header { display: flex; align-items: center; gap: 8px; }
+.admin-page > header h1 { flex: 1; margin: 0; font-size: 34px; }
+/* Комнаты списком: строка на комнату, кнопки справа. Пустой список не показываем. */
+.room-list { list-style: none; margin: 0; padding: 6px 18px; gap: 0; }
+.room-list:empty { display: none; }
+.room-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; flex-wrap: wrap; }
+.room-row + .room-row { border-top: 1px solid rgba(60, 60, 67, 0.15); }
+.room-title { flex: 1 1 200px; font-size: 18px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.room-title .muted { font-size: 14px; }
+.room-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.room-actions .btn, .room-actions button { padding: 10px 16px; font-size: 15px; }
+
+/* Окно создания комнаты поверх списка. */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 5vh 16px;
+  overflow-y: auto;
+  background: rgba(255, 255, 255, 0.2);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
-@media (max-width: 900px) { .host { grid-template-columns: 1fr; } }
+.modal-card { width: 100%; max-width: 820px; background: var(--glass-strong); }
+.modal-card > .row:first-child { justify-content: space-between; }
+.modal-card > .row:first-child > * { flex: 0 0 auto; }
+.modal-card .close { padding: 8px 14px; }
 
+
+/* План раундов: строка на раунд. */
+.plan { display: flex; flex-direction: column; gap: 8px; }
+/* Раунд в две строки: номер и песня, под ними предмет и правило прохода.
+   Так строка не сжимается в узкой колонке пульта и названия не обрезаются. */
+/* Форма плана на пульте: отступ между раундами и кнопками «Сохранить» и «Отмена». */
+#plan-form, #plan-editor { display: flex; flex-direction: column; gap: 12px; }
+#plan-form { gap: 18px; }
+.plan-count { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--ink); margin-bottom: 4px; }
+.plan-count input { width: 90px; }
+.plan-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "no song song"
+    ". item rule"
+    ". file file";
+  gap: 8px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--fill);
+}
+.plan-row .no { grid-area: no; font-weight: 800; text-align: center; color: var(--muted); }
+.plan-row .plan-song { grid-area: song; background: rgba(255, 255, 255, 0.8); }
+.plan-row .plan-item-input { grid-area: item; background: rgba(255, 255, 255, 0.8); }
+.plan-row .plan-rule { grid-area: rule; display: flex; gap: 8px; align-items: center; min-width: 0; }
+.plan-row .plan-rule select { flex: 1; min-width: 0; background: rgba(255, 255, 255, 0.8); }
+.plan-row .plan-rule input { width: 90px; flex: 0 0 auto; background: rgba(255, 255, 255, 0.8); }
+.plan-row .final-note { font-weight: 600; color: var(--accent); font-size: 14px; }
+.plan-row .own-file { grid-area: file; display: flex; align-items: center; gap: 8px; margin: 0; }
+.plan-row .own-file input { width: auto; flex: 1; padding: 8px; }
+/* Узкая колонка (пульт на ноутбуке, телефон): всё в столбик. Считаем по ширине самого списка. */
+.plan { container-type: inline-size; }
+@container (max-width: 460px) {
+  .plan-row { grid-template-columns: 28px minmax(0, 1fr); grid-template-areas: "no song" ". item" ". rule" ". file"; }
+}
+
+.wallpapers { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; max-width: 620px; }
+.wallpapers button {
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border-radius: 14px;
+  background-size: cover;
+  background-position: center;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  align-items: flex-end;
+  padding-bottom: 6px;
+}
+.wallpapers button[aria-pressed="true"] { border-color: var(--ink); }
+/* «Своё фото»: пунктирная плитка с плюсом; с выбранным фото показывает его. */
+.wallpapers .upload {
+  background: rgba(255, 255, 255, 0.45) center / cover no-repeat;
+  border-style: dashed;
+  border-color: rgba(60, 60, 67, 0.35);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px;
+  color: var(--muted);
+}
+.wallpapers .upload::before { content: "+"; font-size: 26px; font-weight: 300; line-height: 1; }
+.wallpapers .upload[aria-pressed="true"] { border-style: solid; border-color: var(--ink); justify-content: flex-end; color: var(--ink); }
+.wallpapers .upload[aria-pressed="true"]::before { content: none; }
+
+/* ---------- пульт ведущего ---------- */
+
+/* Пульт на всю ширину и ровно в высоту экрана: страница не листается,
+   длинный план и много фото листаются внутри своих блоков. */
+.host-page { padding: 16px; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(320px, 1fr); gap: 16px; height: 100vh; height: 100dvh; }
+.host-page .col { min-height: 0; }
+.host-page .col:last-child { overflow-y: auto; }
+.host-page .photos { flex: 1; min-height: 0; }
+@media (max-width: 860px) { .host-page { grid-template-columns: 1fr; height: auto; } .host-page .photos { min-height: 70vh; } }
+.host-page .col { display: flex; flex-direction: column; gap: 16px; }
+.plan-list { display: flex; flex-direction: column; gap: 6px; }
+.plan-item { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; background: var(--fill); }
+.plan-item.done { opacity: 0.5; }
+.plan-item.current { background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 0 2px var(--ink) inset; }
+.plan-item .no { font-weight: 800; width: 22px; text-align: center; }
+.plan-item .what { flex: 1; min-width: 0; }
+.plan-item .what span { display: block; }
+.timer-big { font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: center; }
+/* Охота на пульте: слева что ищут, крупно; справа таймер. */
+.hunt-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.hunt-what { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hunt-item { font-size: clamp(32px, 4vw, 52px); font-weight: 900; color: var(--accent); letter-spacing: -0.02em; line-height: 1.05; overflow-wrap: anywhere; }
+.hunt-head .timer-big { font-size: clamp(36px, 4vw, 52px); text-align: right; }
+
+.room-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.room-head h2 { flex: 1 1 auto; }
+/* Стрелка «назад» к списку комнат: круглая стеклянная кнопка слева от названия. */
+.back {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 14px rgba(31, 38, 135, 0.1);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 22px;
+  font-weight: 700;
+}
+.back:hover { background: rgba(255, 255, 255, 0.85); }
+
+/* Тумблер как в iOS. */
+.switch { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; margin: 0; color: var(--ink); font-size: 15px; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch .track { position: relative; width: 52px; height: 32px; border-radius: 999px; background: rgba(120, 120, 128, 0.32); transition: background-color 150ms; flex: 0 0 auto; }
+.switch .track::after { content: ""; position: absolute; top: 2px; left: 2px; width: 28px; height: 28px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); transition: transform 150ms; }
+.switch input:checked + .track { background: #34c759; }
+.switch input:checked + .track::after { transform: translateX(20px); }
+.switch input:focus-visible + .track { outline: 2px solid var(--ink); outline-offset: 2px; }
+.switch input:disabled + .track { opacity: 0.5; }
+.switch:has(input:disabled) { cursor: not-allowed; color: var(--muted); }
+
+/* Карточки в ряд на всю высоту блока; если не помещаются, ряд листается вбок. */
+.subs { flex: 1; min-height: 0; display: flex; gap: 16px; overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
+.sub-card { flex: 0 0 auto; height: 100%; aspect-ratio: 3 / 5; max-width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 20px; background: var(--fill); border: 2px solid transparent; }
+.sub-card.accepted { border-color: var(--ok); }
+.sub-card.rejected { border-color: var(--bad); }
+.sub-card.review { border-color: var(--warn); }
+.sub-photo { flex: 1; min-height: 0; border-radius: 16px; overflow: hidden; background: rgba(255, 255, 255, 0.6); cursor: zoom-in; }
+.sub-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sub-photo.pending { display: flex; align-items: center; justify-content: center; color: var(--muted); font-weight: 600; }
+.sub-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 20px; }
+.sub-card .reason { font-size: 14px; }
+.badge { align-self: flex-start; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+.badge.accepted { background: var(--ok-soft); color: var(--ok); }
+.badge.rejected { background: var(--bad-soft); color: var(--bad); }
+.badge.review { background: var(--warn-soft); color: var(--warn); }
+.badge.checking { background: rgba(120, 120, 128, 0.16); color: var(--muted); }
+.sub-card .actions { display: flex; gap: 8px; }
+.sub-card .actions button { flex: 1; padding: 14px 12px; font-size: 17px; }
+
+/* ---------- экран для зала ---------- */
+
+.screen { min-height: 100vh; padding: 3vh 3vw; display: flex; flex-direction: column; gap: 2vh; }
+.screen-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.screen-top .title { font-size: clamp(20px, 2.4vw, 34px); font-weight: 700; padding: 10px 22px; }
+.screen-top .round { font-size: clamp(18px, 2vw, 28px); font-weight: 600; padding: 10px 22px; }
 .stage {
-  background: var(--surface);
-  border-radius: var(--radius);
-  padding: 24px;
+  flex: 1;
+  border-radius: 36px;
+  padding: 4vh 4vw;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 12px;
-  min-height: 60vh;
+  gap: 2.4vh;
 }
-.stage .item { font-size: clamp(48px, 9vw, 120px); font-weight: 800; color: var(--primary); }
-.stage .lyric { font-size: 24px; color: var(--muted); }
-.stage .timer { font-size: 56px; font-variant-numeric: tabular-nums; }
-.stage .headline { font-size: 40px; font-weight: 700; }
-.stage .qr { width: min(360px, 60vw); background: #ffffff; border-radius: var(--radius); }
+.stage .headline { font-size: clamp(32px, 4.6vw, 72px); font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+.stage .sub-headline { font-size: clamp(20px, 2.2vw, 34px); color: var(--muted); font-weight: 600; margin: 0; }
+.stage .item { font-size: clamp(56px, 8vw, 140px); font-weight: 900; color: var(--accent); letter-spacing: -0.03em; line-height: 1; margin: 0; }
+.stage .item-photo { max-height: 42vh; max-width: 60vw; border-radius: 28px; box-shadow: 0 16px 50px rgba(31, 38, 135, 0.25); background: #fff; }
+.stage .timer { font-size: clamp(40px, 5vw, 80px); font-weight: 800; font-variant-numeric: tabular-nums; }
+.stage .qr { width: min(66vh, 80vw); background: #ffffff; border-radius: 32px; padding: 3vh; cursor: zoom-in; box-shadow: 0 16px 50px rgba(31, 38, 135, 0.2); }
+.stage .link { font-size: clamp(24px, 3vw, 46px); font-weight: 800; letter-spacing: -0.01em; }
+.stage .note { font-size: clamp(48px, 7vw, 110px); animation: bounce 1.2s ease-in-out infinite; }
+@keyframes bounce { 50% { transform: translateY(-14px) rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .stage .note { animation: none; } }
 
-.panel { display: flex; flex-direction: column; gap: 12px; }
-.card { background: var(--surface); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
-.row { display: flex; gap: 8px; flex-wrap: wrap; }
-.row > * { flex: 1; }
-
-.subs { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow-y: auto; }
-.sub {
-  display: grid;
-  grid-template-columns: 48px 1fr auto;
-  gap: 8px;
-  align-items: center;
-  padding: 8px;
-  background: var(--surface-2);
-  border-radius: 8px;
-  border-left: 4px solid var(--border);
-  text-align: left;
-}
-.sub.accepted { border-left-color: var(--ok); }
-.sub.rejected { border-left-color: var(--bad); }
-.sub.review { border-left-color: var(--warn); }
-.sub img { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; }
-.sub .actions { display: flex; gap: 6px; }
-.sub .actions button { padding: 6px 10px; }
-
-.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; width: 100%; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 210px)); justify-content: center; gap: 14px; width: 100%; }
 .gallery figure { margin: 0; }
-.gallery img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); background: var(--surface-2); }
-.gallery figcaption { margin-top: 4px; font-weight: 600; }
-.winner img { height: min(60vh, 560px); max-width: 70vw; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); }
+.gallery img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 18px; background: rgba(255, 255, 255, 0.6); }
+.gallery figcaption { margin-top: 6px; font-weight: 700; }
 
-a.btn { text-decoration: none; text-align: center; display: inline-block; }
+/* Ожидание игроков: только QR и ссылка поверх размытого фона. */
+.screen.lobby { padding: 0; }
+.screen.lobby .screen-top { display: none; }
+.screen.lobby::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(255, 255, 255, 0.35);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+.screen.lobby .stage {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  padding: 32px;
+  gap: 24px;
+  min-height: 100vh;
+}
+.screen.lobby .qr { width: min(80vh, 90vw); padding: 16px; border-radius: 28px; cursor: default; box-shadow: 0 16px 50px rgba(31, 38, 135, 0.18); }
+.screen.lobby .link { font-size: clamp(22px, 3vw, 42px); font-weight: 800; }
+
+/* Пьедестал: 2, 1, 3. Фото стоят на ступенях из цветного стекла. */
+.podium { display: flex; align-items: flex-end; justify-content: center; gap: 3vw; width: 100%; }
+.podium-col { display: flex; flex-direction: column; align-items: center; animation: rise 0.7s ease-out both; }
+.podium-col.p1 { animation-delay: 0.5s; }
+.podium-col.p2 { animation-delay: 0.2s; }
+.podium-photo { position: relative; }
+.podium-photo img, .podium-initial {
+  display: block;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 26px;
+  box-shadow: 0 16px 50px rgba(31, 38, 135, 0.25);
+  background: rgba(255, 255, 255, 0.7);
+}
+.p1 .podium-photo img, .p1 .podium-initial { height: 40vh; }
+.p2 .podium-photo img, .p2 .podium-initial { height: 30vh; }
+.p3 .podium-photo img, .p3 .podium-initial { height: 26vh; }
+.podium-col.empty { width: 20vh; }
+.podium-initial { display: flex; align-items: center; justify-content: center; font-size: 10vh; font-weight: 900; color: var(--muted); }
+.podium-name { font-weight: 800; font-size: clamp(22px, 2.6vw, 42px); margin: 1.4vh 0; max-width: 34vh; text-align: center; overflow-wrap: anywhere; }
+.p1 .podium-name { font-size: clamp(28px, 3.4vw, 56px); color: var(--accent); }
+.podium-step {
+  width: 100%;
+  min-width: 22vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 24px 24px 0 0;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+  font-size: clamp(40px, 7vh, 96px);
+  font-weight: 900;
+}
+.p1 .podium-step { height: 15vh; background: linear-gradient(180deg, rgba(255, 228, 120, 0.85), rgba(245, 180, 0, 0.55)); }
+.p2 .podium-step { height: 10vh; background: linear-gradient(180deg, rgba(240, 244, 250, 0.9), rgba(180, 192, 210, 0.6)); }
+.p3 .podium-step { height: 7vh; background: linear-gradient(180deg, rgba(250, 210, 170, 0.9), rgba(205, 127, 50, 0.5)); }
+@keyframes rise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+
+.confetti { position: absolute; top: 30%; left: 50%; pointer-events: none; }
+.confetti span {
+  position: absolute;
+  width: 12px;
+  height: 18px;
+  border-radius: 3px;
+  opacity: 0;
+  animation: burst 1.6s ease-out both;
+}
+@keyframes burst {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 160px)) rotate(540deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .podium-col, .confetti span { animation: none; }
+  .confetti { display: none; }
+}
+
+
+.big-qr {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 32px;
+  background: rgba(255, 255, 255, 0.35);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+.big-qr img { width: min(80vh, 90vw); background: #ffffff; border-radius: 28px; padding: 16px; }
+.big-qr .link { font-size: clamp(22px, 3vw, 42px); font-weight: 800; word-break: break-all; text-align: center; }
+.big-qr .close { position: absolute; top: 24px; right: 24px; }
 
 /* ---------- песни ---------- */
 
-.songs-page {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 16px;
-  padding: 16px;
-  max-width: 1100px;
-  margin: 0 auto;
-  align-items: start;
-}
+.songs-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 16px; max-width: 1100px; margin: 0 auto; align-items: start; }
 @media (max-width: 800px) { .songs-page { grid-template-columns: 1fr; } }
-.songs-page .head { align-items: center; justify-content: space-between; }
-.songs-page .head > * { flex: 0 0 auto; }
+.songs-page .head { display: flex; align-items: center; justify-content: space-between; }
 .song-list { display: flex; flex-direction: column; gap: 6px; max-height: 70vh; overflow-y: auto; }
-.song-list .song { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; font-weight: 400; }
-.song-list .song.active { border-color: var(--primary); }
-.card.inner { background: var(--surface-2); padding: 12px; }
+.song-list .song { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; font-weight: 400; border-radius: 16px; }
+.song-list .song.active { background: rgba(255, 255, 255, 0.92); box-shadow: 0 0 0 2px var(--ink) inset; }
+.card.inner { background: var(--fill); padding: 12px; }
 .card.inner audio { width: 100%; }
+.image-preview { max-width: 100%; max-height: 220px; object-fit: contain; border-radius: 16px; background: rgba(255, 255, 255, 0.6); align-self: flex-start; }
 
-.login { max-width: 360px; margin: 20vh auto; display: flex; flex-direction: column; gap: 12px; padding: 0 16px; }
+/* Фото игрока на весь экран по клику на пульте. */
+.photo-view { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(28, 28, 30, 0.75); cursor: zoom-out; }
+.photo-view img { max-width: 100%; max-height: 100%; border-radius: 20px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); }
+
+
+/* Плеер на пульте: панель «сейчас играет», управляет песней на экране зала.
+   Это содержимое карточки действия, а не отдельная карточка: без рамки в рамке. */
+.hall-player { display: flex; flex-direction: column; gap: 14px; }
+.hp-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.hp-top { display: flex; align-items: center; gap: 16px; }
+.hp-play {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border: 0;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+}
+.hp-play:hover { background: #3a3a3c; }
+.hp-play svg { width: 24px; height: 24px; fill: currentColor; }
+.hp-play:disabled { background: rgba(60, 60, 67, 0.28); box-shadow: none; }
+.hp-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.hp-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 20px; letter-spacing: -0.01em; }
+.hp-item { font-size: 15px; color: var(--accent); font-weight: 600; }
+.hp-vol { display: flex; align-items: center; gap: 8px; margin: 0; flex: 0 0 150px; color: var(--muted); }
+.hp-vol-icon svg { width: 20px; height: 20px; fill: currentColor; display: block; }
+.hp-seek { display: flex; align-items: center; gap: 12px; }
+.hp-time { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); min-width: 36px; }
+.hp-seek .hp-time:last-child { text-align: right; }
+.hp-track { position: relative; flex: 1; display: flex; align-items: center; height: 20px; }
+.hall-player input[type="range"] {
+  --p: 0%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--ink) var(--p), rgba(60, 60, 67, 0.18) var(--p));
+  cursor: pointer;
+}
+.hall-player input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid var(--fill-line);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.hall-player input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid var(--fill-line);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.hall-player input[type="range"]:disabled { cursor: default; }
+.hall-player.offline input[type="range"] { opacity: 0.4; }
+/* Риска на полосе: где песня остановится сама и покажется предмет. */
+.hp-track .stop-mark {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: 18px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.hp-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 4px; }
+.hp-note { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+.hp-note.warn { color: var(--warn); font-weight: 600; }
+.hp-open { font-weight: 700; color: var(--ink); }
+.hp-stop { padding: 14px 26px; font-size: 16px; }
+@media (max-width: 560px) {
+  .hp-vol { display: none; }
+  .hp-stop { width: 100%; }
+}
+
+/* Окно подтверждения: стеклянная карточка по центру поверх размытой страницы. */
+.dialog-overlay { align-items: center; z-index: 60; }
+.dialog { width: 100%; max-width: 420px; background: var(--glass-strong); padding: 22px; gap: 8px; }
+.dialog h2 { font-size: 20px; margin: 0; }
+.dialog p { margin: 0; }
+.dialog-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
+.dialog-actions button { min-width: 120px; }
+button.primary.danger { color: #fff; background: var(--bad); border-color: var(--bad); }
+button.primary.danger:hover { background: #b80012; }
+
+
+/* «Изменить комнату» выделена цветом, как в остальных играх. */
+.room-actions button.highlight { background: linear-gradient(160deg, #3b82f6, #1d4ed8); color: #fff; border-color: transparent; font-weight: 700; }

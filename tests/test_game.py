@@ -212,3 +212,48 @@ def test_player_by_token_and_reset():
     game.reset()
     assert game.players == {}
     assert game.phase == Phase.LOBBY
+
+
+def test_podium_from_last_rounds():
+    # 5 игроков: раунд 1 проходят трое, финал выигрывает один.
+    game, p = make_game(5)
+    hunt(game, advance=3)
+    subs = {i: game.submit(p[i], b"x", float(t)) for i, t in [(0, 1), (1, 2), (2, 3), (3, 4)]}
+    for i in (0, 1, 2, 3):
+        accept(game, subs[i].id)
+    assert len(game.finish_round()) == 3
+    assert game.podium() == []  # игра ещё идёт
+
+    hunt(game, advance=1, now=10.0)
+    s2 = game.submit(p[2], b"x2", 11.0)
+    s0 = game.submit(p[0], b"x0", 12.0)
+    accept(game, s2.id)
+    accept(game, s0.id)
+    game.finish_round()
+    assert game.phase == Phase.FINISHED
+
+    places = [(place, player.name) for place, player, _ in game.podium()]
+    # p0 успел, но позже p2, поэтому второй; p1 в финале без фото, третий.
+    assert places == [(1, "p2"), (2, "p0"), (3, "p1")]
+    photos = {player.name: sub for _, player, sub in game.podium()}
+    assert photos["p2"].photo == b"x2" and photos["p0"].photo == b"x0"
+    # В финале p1 фото не прислал: на пьедестале его фото из первого раунда.
+    assert photos["p1"].photo == b"x"
+    assert game.find_submission(s0.id) is not None
+
+
+def test_podium_takes_third_from_earlier_round():
+    game, p = make_game(4)
+    hunt(game, advance=2)
+    subs = [game.submit(p[i], b"x", float(i)) for i in range(3)]
+    for sub in subs:
+        accept(game, sub.id)
+    game.finish_round()  # прошли p0 и p1, p2 лучший из выбывших
+    hunt(game, advance=1, now=10.0)
+    accept(game, game.submit(p[1], b"y", 11.0).id)
+    game.finish_round()
+    assert [pl.name for _, pl, _ in game.podium()] == ["p1", "p0", "p2"]
+    # Фото третьего места из первого раунда сохранено.
+    assert game.podium()[2][2] is not None
+    game.reset()
+    assert game.podium() == [] and game.eliminated == [] and game.podium_photos == {}

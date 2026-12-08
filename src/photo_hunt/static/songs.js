@@ -1,29 +1,25 @@
 "use strict";
 
-const HOST_KEY = "photo_hunt_host";
 const TEST_LEAD_S = 6;
 
 const $ = (id) => document.getElementById(id);
 const els = {
-  login: $("login"), loginToken: $("host-token"), loginError: $("login-error"), app: $("app"),
   list: $("list"), btnNew: $("btn-new"), form: $("form"), formTitle: $("form-title"),
-  title: $("title"), item: $("item"), lyric: $("lyric"), stopAt: $("stop-at"), music: $("music"),
+  title: $("title"), item: $("item"), lyric: $("lyric"), stopAt: $("stop-at"), huntSeconds: $("hunt-seconds"), music: $("music"), image: $("image"), imagePreview: $("image-preview"),
   player: $("player"), audio: $("audio"), btnMark: $("btn-mark"), btnTest: $("btn-test"),
   btnDelete: $("btn-delete"), saved: $("saved"), error: $("error"),
 };
 
-let token = store.get("sessionStorage", HOST_KEY);
 let songs = [];
 let current = null;
 let testStop = null;
-const hostApi = (path, opts) => withHostToken(token, path, opts);
 
 async function run(action) {
   els.error.textContent = "";
   els.saved.textContent = "";
   try { await action(); } catch (err) {
     els.error.textContent = err.message;
-    if (err.status === 401) { store.remove("sessionStorage", HOST_KEY); location.reload(); }
+    if (err.status === 401) onAdminLost();
   }
 }
 
@@ -39,7 +35,7 @@ function renderList() {
   els.list.replaceChildren(...songs.map((s) => {
     const btn = el("button", { type: "button", class: s.id === (current && current.id) ? "song active" : "song" }, [
       el("strong", { text: s.title }),
-      el("span", { class: "muted", text: `${s.item} · ${formatStop(s)}${s.has_music ? "" : " · нет файла"}` }),
+      el("span", { class: "muted", text: `${s.item} · ${mmss(s.hunt_seconds)} на фото · ${formatStop(s)}${s.has_music ? "" : " · нет файла"}${s.has_image ? "" : " · нет фото"}` }),
     ]);
     btn.addEventListener("click", () => run(() => select(s)));
     return btn;
@@ -59,12 +55,19 @@ async function select(song) {
   els.item.value = song ? song.item : "";
   els.lyric.value = song ? song.lyric : "";
   els.stopAt.value = song && song.stop_at != null ? song.stop_at : "";
+  els.huntSeconds.value = song ? song.hunt_seconds : 90;
   els.music.value = "";
+  els.image.value = "";
+  setPreview(null);
   els.btnDelete.hidden = !song;
   renderList();
   setAudio(null);
+  if (song && song.has_image) {
+    const res = await api(`/api/admin/songs/${encodeURIComponent(song.id)}/image`);
+    setPreview(URL.createObjectURL(await res.blob()));
+  }
   if (song && song.has_music) {
-    const res = await hostApi(`/api/host/music/${encodeURIComponent(song.id)}`);
+    const res = await api(`/api/admin/music/${encodeURIComponent(song.id)}`);
     setAudio(URL.createObjectURL(await res.blob()));
   }
 }
@@ -73,6 +76,17 @@ async function select(song) {
 els.music.addEventListener("change", () => {
   const file = els.music.files[0];
   setAudio(file ? URL.createObjectURL(file) : null);
+});
+
+function setPreview(url) {
+  if (els.imagePreview.src.startsWith("blob:")) URL.revokeObjectURL(els.imagePreview.src);
+  if (url) els.imagePreview.src = url; else els.imagePreview.removeAttribute("src");
+  els.imagePreview.hidden = !url;
+}
+
+els.image.addEventListener("change", () => {
+  const file = els.image.files[0];
+  setPreview(file ? URL.createObjectURL(file) : null);
 });
 
 els.btnMark.addEventListener("click", () => {
@@ -102,50 +116,44 @@ els.form.addEventListener("submit", (e) => {
       item: els.item.value.trim(),
       lyric: els.lyric.value.trim(),
       stop_at: els.stopAt.value === "" ? null : Number(els.stopAt.value),
+      hunt_seconds: Number(els.huntSeconds.value) || 90,
     };
     let song = current
-      ? await hostApi(`/api/host/songs/${encodeURIComponent(current.id)}`, { method: "PUT", body })
-      : await hostApi("/api/host/songs", { method: "POST", body });
+      ? await api(`/api/admin/songs/${encodeURIComponent(current.id)}`, { method: "PUT", body })
+      : await api("/api/admin/songs", { method: "POST", body });
     current = song; // если файл не загрузится, повторное сохранение не создаст дубль
     const file = els.music.files[0];
     if (file) {
       const form = new FormData();
       form.append("music", file);
       els.saved.textContent = "Загружаю файл…";
-      song = await hostApi(`/api/host/songs/${encodeURIComponent(song.id)}/music`, { method: "PUT", form });
+      song = await api(`/api/admin/songs/${encodeURIComponent(song.id)}/music`, { method: "PUT", form });
     }
-    songs = await hostApi("/api/host/songs");
+    const image = els.image.files[0];
+    if (image) {
+      const form = new FormData();
+      form.append("image", image);
+      els.saved.textContent = "Загружаю фото…";
+      song = await api(`/api/admin/songs/${encodeURIComponent(song.id)}/image`, { method: "PUT", form });
+    }
+    songs = await api("/api/admin/songs");
     await select(songs.find((s) => s.id === song.id) || null);
     els.saved.textContent = "Сохранено";
   });
 });
 
-els.btnDelete.addEventListener("click", () => {
-  if (!current || !window.confirm(`Удалить песню «${current.title}» вместе с файлом?`)) return;
+els.btnDelete.addEventListener("click", async () => {
+  if (!current) return;
+  const yes = await confirmDialog({ title: `Удалить песню «${current.title}»?`, text: "Файл песни и фото предмета тоже удалятся.", ok: "Удалить", danger: true });
+  if (!yes) return;
   run(async () => {
-    await hostApi(`/api/host/songs/${encodeURIComponent(current.id)}`, { method: "DELETE" });
-    songs = await hostApi("/api/host/songs");
+    await api(`/api/admin/songs/${encodeURIComponent(current.id)}`, { method: "DELETE" });
+    songs = await api("/api/admin/songs");
     await select(null);
   });
 });
 
-async function enter() {
-  songs = await hostApi("/api/host/songs");
-  els.login.hidden = true;
-  els.app.hidden = false;
+adminGate(async () => {
+  songs = await api("/api/admin/songs");
   await select(null);
-}
-
-els.login.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  token = els.loginToken.value;
-  try {
-    await enter();
-    store.set("sessionStorage", HOST_KEY, token);
-  } catch (err) {
-    els.loginError.textContent = err.status === 401 ? "Неверный пароль" : err.message;
-  }
 });
-
-if (token) enter().catch(() => { els.login.hidden = false; });
-else els.login.hidden = false;
